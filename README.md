@@ -64,6 +64,7 @@ export DATABRICKS_CLIENT_SECRET="your-client-secret"
 ### 2. Configure Variables
 
 ```bash
+cd tf/
 cp terraform.tfvars.example terraform.tfvars
 ```
 
@@ -94,6 +95,8 @@ create_private_endpoint_rule      = false
 ```
 
 ### 3. Deploy
+
+From inside `tf/`:
 
 ```bash
 terraform init
@@ -169,23 +172,23 @@ Switch between them with `terraform workspace select <name>`.
 
 ## File Structure
 
-This project uses a flat structure with one file per concern instead of a monolithic `main.tf`:
-
 ```
-terraform/
-├── README.md                # This file
-├── providers.tf             # Provider versions, AWS provider, two aliased Databricks providers
-├── variables.tf             # All input variable definitions
-├── outputs.tf               # All output values
-├── terraform.tfvars.example # Configuration template
-├── workspace.tf             # Workspace resource and admin assignment
-├── ncc.tf                   # NCC, NCC binding, optional generic private endpoint rule
-├── metastore.tf             # Metastore (lookup or create) + assignment + admin grants
-├── s3_endpoint.tf           # NCC S3 private endpoint rule, bucket policy, enable PATCH
-└── external_location.tf     # IAM role/policy + storage credential + external location + grants
+aws-serverless-ncc/
+├── README.md                    # This file
+├── .gitignore                   # Ignores state, .terraform/, tfvars
+└── tf/
+    ├── versions.tf              # Terraform and provider version constraints
+    ├── variables.tf             # All input variable definitions
+    ├── outputs.tf               # All output values
+    ├── terraform.tfvars.example # Configuration template
+    └── main.tf                  # Provider blocks + all resources, organized in sections:
+                                 #   1. Providers
+                                 #   2. Workspace + admin
+                                 #   3. NCC + binding + optional generic endpoint rule
+                                 #   4. Metastore + assignment + admin grants
+                                 #   5. S3 NCC private endpoint rule + bucket policy + enable PATCH
+                                 #   6. UC IAM + storage credential + external location + grants
 ```
-
-There is no `main.tf` — Terraform automatically loads every `*.tf` file in the directory.
 
 ## How the NCC + bucket policy + enable flow works
 
